@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Restore this Mac</title>
+<style>
+:root{--ink:#16211d;--soft:#51605a;--line:#d5dcd8;--paper:#fbfcfa;--go:#2f6f5e;--go-down:#245749;--wash:#eef3ef;--term:#16211d;--term-ink:#f4f7f5}
+@media(prefers-color-scheme:dark){:root{--ink:#eaf0ec;--soft:#a3b2ab;--line:#33403a;--paper:#121916;--go:#8fd0bb;--go-down:#b0e0d0;--wash:#1c2622;--term:#070b09}}
+*{box-sizing:border-box;margin:0}::selection{background:#b9ddd0;color:#16211d}
+body{background:var(--paper);color:var(--ink);font:18px/1.5 -apple-system,"SF Pro Text",system-ui,sans-serif;padding:clamp(28px,7vh,80px) 20px 48px}
+main{max-width:680px;margin:auto}h1{font-size:clamp(32px,6vw,44px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.lead{color:var(--soft);margin:10px 0 36px;max-width:34em}
+ol{list-style:none;padding:0;counter-reset:s}li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);padding:20px 0;border-top:1px solid var(--line)}
+li::before{content:counter(s);font-weight:700;color:var(--go);font-variant-numeric:tabular-nums}
+li b{font-weight:650;color:var(--ink)}li p{color:var(--soft);font-size:16px;margin-top:2px}
+kbd{font:600 15px/1 -apple-system,system-ui,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--wash);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.copy{margin-top:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+code{flex:1 1 320px;background:var(--term);color:var(--term-ink);border-radius:10px;padding:15px 16px;font:14px/1.55 ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;cursor:text}
+button{flex:0 0 auto;min-width:124px;min-height:52px;border:0;border-radius:10px;background:var(--go);color:var(--paper);font:600 18px/1 -apple-system,system-ui,sans-serif;padding:0 22px;cursor:pointer}
+button:hover{background:var(--go-down)}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+#said{flex-basis:100%;font-size:16px;color:var(--soft);min-height:1.5em}
+.again{margin-top:8px;background:var(--wash);border-radius:10px;padding:16px 18px;font-size:16px}
+@media(max-width:560px){button{width:100%}}
+</style></head><body><main>
+<h1>Restore this Mac</h1>
+<p class="lead">Copy one line, paste it into Terminal, and sign in when it asks. The rest runs by itself.</p>
+<ol>
+<li><div><b>Open Terminal.</b><p>Press <kbd>Command</kbd> and <kbd>Space</kbd> together, type Terminal, press <kbd>Enter</kbd>.</p></div></li>
+<li><div><b>Copy this line.</b>
+<div class="copy"><code id="line">/bin/bash -c "$(curl -fsSL https://roylevi6-ux.github.io/restore/go)"</code><button type="button" id="copy">Copy</button><div id="said" role="status"></div></div></div></li>
+<li><div><b>Paste it into Terminal.</b><p>Click the Terminal window, press <kbd>Command</kbd> and <kbd>V</kbd> together.<br>The Mac may warn “Possible Malware, Paste Blocked”. It warns about any pasted command. Click <b>Paste Anyway</b>, then press <kbd>Enter</kbd>.</p></div></li>
+<li><div><b>Type the Mac's password</b> and press <kbd>Enter</kbd>.<p>Nothing shows while you type. That's normal.</p></div></li>
+<li><div><b>Sign in when it asks.</b><p>After each sign-in in the browser, click the Terminal window again. If the Mac asks whether Terminal may use a folder, click Allow.</p></div></li>
+</ol>
+<p class="again"><b>It stopped, or you closed the window?</b> Copy the same line and paste it again. It carries on from where it was.</p>
+</main>
+<script>
+const line=document.getElementById('line'),btn=document.getElementById('copy'),said=document.getElementById('said');let t;
+const pick=()=>{const r=document.createRange();r.selectNodeContents(line);const s=getSelection();s.removeAllRanges();s.addRange(r)};
+btn.onclick=async()=>{let ok=false;
+  try{await navigator.clipboard.writeText(line.textContent);ok=true}catch(e){pick();try{ok=document.execCommand('copy')}catch(e){}}
+  if(!ok)pick();
+  btn.textContent=ok?'Copied':'Copy';said.textContent=ok?'Copied. Now click Terminal and press Command and V.':'The line is selected. Press Command and C to copy it.';
+  clearTimeout(t);t=setTimeout(()=>{btn.textContent='Copy'},4000)};
+</script>
+</body></html>
